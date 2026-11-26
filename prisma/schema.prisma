@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Card {
+  id       Int    @id @default(autoincrement())
+  name     String
+  apiId    String @unique
+  number   String
+  imageUrl String
+
+  rarityId    Int
+  expansionId Int
+
+  rarity    Rarity    @relation(fields: [rarityId], references: [id])
+  expansion Expansion @relation(fields: [expansionId], references: [id])
+
+  collectionItem CollectionItem?
+  prices         Price[]
+
+  @@map("cards")
+}
+
+model Rarity {
+  id   Int    @id @default(autoincrement())
+  name String @unique
+
+  cards Card[]
+
+  @@map("rarities")
+}
+
+model Expansion {
+  id    Int    @id @default(autoincrement())
+  name  String
+  code  String @unique
+  apiId String @unique
+
+  cards Card[]
+
+  @@map("expansions")
+}
+
+model CollectionItem {
+  id            Int      @id @default(autoincrement())
+  cardId        Int      @unique
+  quantity      Int      @default(1)
+  purchasePrice Decimal? @db.Decimal(10, 2)
+  acquiredAt    DateTime @default(now())
+
+  card Card @relation(fields: [cardId], references: [id])
+
+  @@map("collection_items")
+}
+
+model Price {
+  id          Int      @id @default(autoincrement())
+  cardId      Int
+  marketPrice Decimal  @db.Decimal(10, 2)
+  recordedAt  DateTime @default(now())
+
+  card Card @relation(fields: [cardId], references: [id])
+
+  @@map("prices")
+}

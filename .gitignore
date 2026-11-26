@@ -1,0 +1,13 @@
+# Dependências
+node_modules/
+
+# Variáveis de ambiente
+.env
+.env.*
+!.env.example
+
+# Arquivos gerados pelo Prisma
+/src/generated/prisma/
+
+# Arquivos de build
+dist/
