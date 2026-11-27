@@ -1,5 +1,5 @@
 generator client {
-  provider = "prisma-client"
+  provider = "prisma-client-js"
   output   = "../src/generated/prisma"
 }
 
@@ -20,7 +20,7 @@ model Card {
   rarity    Rarity    @relation(fields: [rarityId], references: [id])
   expansion Expansion @relation(fields: [expansionId], references: [id])
 
-  collectionItem CollectionItem?
+  collectionItems CollectionItem[]
   prices         Price[]
 
   @@map("cards")
@@ -48,16 +48,18 @@ model Expansion {
 
 model CollectionItem {
   id            Int      @id @default(autoincrement())
-  cardId        Int      @unique
+  cardId        Int
+  collectionId  Int
   quantity      Int      @default(1)
   purchasePrice Decimal? @db.Decimal(10, 2)
   acquiredAt    DateTime @default(now())
 
-  card Card @relation(fields: [cardId], references: [id])
+  card       Card       @relation(fields: [cardId], references: [id])
+  collection Collection @relation(fields: [collectionId], references: [id])
 
+  @@unique([cardId, collectionId])
   @@map("collection_items")
 }
-
 model Price {
   id          Int      @id @default(autoincrement())
   cardId      Int
@@ -67,4 +69,14 @@ model Price {
   card Card @relation(fields: [cardId], references: [id])
 
   @@map("prices")
+}
+
+model Collection {
+  id        Int      @id @default(autoincrement())
+  name      String
+  createdAt DateTime @default(now())
+
+  items CollectionItem[]
+
+  @@map("collections")
 }
